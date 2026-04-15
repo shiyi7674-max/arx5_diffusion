@@ -1,0 +1,70 @@
+# ARX5 Robot Task Configuration
+# Supports 3 cameras: 2x RealSense D435 + 1x USB wrist camera
+
+name: arx5_image
+
+# Image configuration
+image_shape: [3, 240, 320]  # C, H, W
+
+# Dataset path (will be overridden by command line)
+dataset_path: data/demo_dataset
+
+# Shape metadata defining observation and action spaces
+shape_meta: &shape_meta
+  # Observation space
+  obs:
+    # Camera 0: USB wrist camera
+    camera_0:
+      shape: ${task.image_shape}
+      type: rgb
+    
+    # Camera 1: First RealSense D435 (left view)
+    camera_1:
+      shape: ${task.image_shape}
+      type: rgb
+    
+    # Camera 2: Second RealSense D435 (front view)
+    camera_2:
+      shape: ${task.image_shape}
+      type: rgb
+    
+    # Robot end-effector position (x, y, z)
+    robot0_eef_pos:
+      shape: [3]
+      type: low_dim
+    
+    # Robot end-effector orientation (axis-angle representation)
+    robot0_eef_rot_axis_angle:
+      shape: [3]
+      type: low_dim
+    
+    # Gripper width
+    robot0_gripper_width:
+      shape: [1]
+      type: low_dim
+  
+  # Action space: 7D (6D pose + gripper)
+  action:
+    shape: [7]
+
+# No simulation environment runner for real robot
+env_runner:
+  _target_: diffusion_policy.env_runner.real_arx5_image_runner.RealArx5ImageRunner
+
+# Dataset configuration
+dataset:
+  _target_: diffusion_policy.dataset.arx5_image_dataset.Arx5ImageDataset
+  shape_meta: *shape_meta
+  dataset_path: ${task.dataset_path}
+  horizon: ${horizon}
+  pad_before: ${eval:'${n_obs_steps}-1+${n_latency_steps}'}
+  pad_after: ${eval:'${n_action_steps}-1'}
+  n_obs_steps: ${dataset_obs_steps}
+  n_latency_steps: ${n_latency_steps}
+  use_cache: True
+  seed: 42
+  val_ratio: 0.0
+  max_train_episodes: null
+  delta_action: False
+
+

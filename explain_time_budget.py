@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""
+解释 get_time_budget 参数的作用
+"""
+
+def explain_get_time_budget():
+    """
+    详细解释 get_time_budget 参数的作用和原理
+    """
+    print("╔══════════════════════════════════════════════════════════════════════════════╗")
+    print("║                        get_time_budget 参数详解                             ║")
+    print("╚══════════════════════════════════════════════════════════════════════════════╝")
+    print()
+
+    print("┌────────────────────────────────────────────────────────────────────────────┐")
+    print("│                          参数定义                                           │")
+    print("└────────────────────────────────────────────────────────────────────────────┘")
+    print()
+
+    print("get_time_budget:")
+    print("  • 类型: float (秒)")
+    print("  • 默认值: 0.01 (10毫秒)")
+    print("  • 单位: 秒")
+    print("  • 作用: 限制从共享内存复制数据到本地内存的最大时间")
+    print()
+
+    print("┌────────────────────────────────────────────────────────────────────────────┐")
+    print("│                          核心作用                                           │")
+    print("└────────────────────────────────────────────────────────────────────────────┘")
+    print()
+
+    print("【防止数据竞争 (Data Race)】")
+    print("  • 确保读取操作有足够时间完成")
+    print("  • 避免写操作覆盖正在读取的数据")
+    print("  • 维护环形缓冲区的线程安全")
+    print()
+
+    print("【控制内存复制时间】")
+    print("  • 限制 get() 和 get_last_k() 操作的时间")
+    print("  • 如果超过预算，抛出 TimeoutError")
+    print("  • 确保实时性能")
+    print()
+
+    print("┌────────────────────────────────────────────────────────────────────────────┐")
+    print("│                          工作原理                                           │")
+    print("└────────────────────────────────────────────────────────────────────────────┘")
+    print()
+
+    print("【环形缓冲区设计】")
+    print("  缓冲区: [0] [1] [2] ... [N-1] (环形)")
+    print("  写入指针: 循环写入新数据")
+    print("  读取指针: 读取最近的 K 个数据")
+    print()
+
+    print("【时间保护机制】")
+    print("  写入前检查:")
+    print("    timestamp_preview_idx = (next_idx + get_max_k - 1) % buffer_size")
+    print("    old_timestamp = buffer[timestamp_preview_idx]")
+    print("    if (当前时间 - old_timestamp) < get_time_budget:")
+    print("        等待或报错 (防止覆盖正在读取的数据)")
+    print()
+
+    print("【读取时间限制】")
+    print("  读取操作:")
+    print("    start_time = time.monotonic()")
+    print("    # 复制数据...")
+    print("    end_time = time.monotonic()")
+    print("    if (end_time - start_time) > get_time_budget:")
+    print("        raise TimeoutError('读取超时')")
+    print()
+
+    print("┌────────────────────────────────────────────────────────────────────────────┐")
+    print("│                          缓冲区大小计算                                     │")
+    print("└────────────────────────────────────────────────────────────────────────────┘")
+    print()
+
+    print("buffer_size 计算公式:")
+    print("  buffer_size = ceil(put_desired_frequency × get_time_budget × safety_margin) + get_max_k")
+    print()
+    print("参数说明:")
+    print("  • put_desired_frequency: 期望的写入频率 (Hz)")
+    print("  • get_time_budget: 读取时间预算 (秒)")
+    print("  • safety_margin: 安全边际 (默认 1.5)")
+    print("  • get_max_k: 最大读取数量")
+    print()
+
+    print("示例计算:")
+    print("  put_desired_frequency = 60 Hz")
+    print("  get_time_budget = 0.01 s")
+    print("  safety_margin = 1.5")
+    print("  get_max_k = 32")
+    print()
+    print("  buffer_size = ceil(60 × 0.01 × 1.5) + 32")
+    print("               = ceil(0.9) + 32")
+    print("               = 1 + 32 = 33")
+    print()
+
+    print("┌────────────────────────────────────────────────────────────────────────────┐")
+    print("│                          实际应用场景                                       │")
+    print("└────────────────────────────────────────────────────────────────────────────┘")
+    print()
+
+    print("【机器人数据采集】")
+    print("  • 摄像头数据: 大数组，需要更多时间复制")
+    print("  • 关节状态: 小数组，复制很快")
+    print("  • 时间预算: 根据数据大小调整")
+    print()
+
+    print("【实时控制系统】")
+    print("  • 控制频率: 20-100 Hz")
+    print("  • 数据大小: 影响复制时间")
+    print("  • 超时处理: 确保系统稳定性")
+    print()
+
+    print("┌────────────────────────────────────────────────────────────────────────────┐")
+    print("│                          参数调优建议                                       │")
+    print("└────────────────────────────────────────────────────────────────────────────┘")
+    print()
+
+    print("【增加 get_time_budget 的情况】")
+    print("  • 数据数组很大 (高分辨率图像)")
+    print("  • 内存带宽有限")
+    print("  • 需要更大的安全边际")
+    print("  • 出现 TimeoutError")
+    print()
+
+    print("【减小 get_time_budget 的情况】")
+    print("  • 数据数组很小")
+    print("  • 需要更高频率")
+    print("  • 内存带宽充足")
+    print("  • 优化实时性能")
+    print()
+
+    print("┌────────────────────────────────────────────────────────────────────────────┐")
+    print("│                          错误处理                                           │")
+    print("└────────────────────────────────────────────────────────────────────────────┘")
+    print()
+
+    print("【写入过快错误】")
+    print("  if (t - old_timestamp) < get_time_budget:")
+    print("    if wait=True: time.sleep(剩余时间)")
+    print("    if wait=False: raise TimeoutError")
+    print()
+
+    print("【读取超时错误】")
+    print("  if dt > get_time_budget:")
+    print("    raise TimeoutError(f'Get time out {dt} vs {get_time_budget}')")
+    print()
+
+    print("┌────────────────────────────────────────────────────────────────────────────┐")
+    print("│                          代码示例                                           │")
+    print("└────────────────────────────────────────────────────────────────────────────┘")
+    print()
+
+    print("创建缓冲区示例:")
+    print("buffer = SharedMemoryRingBuffer.create_from_examples(")
+    print("    shm_manager=shm_manager,")
+    print("    examples={'image': np.zeros((480, 640, 3), dtype=np.uint8)},")
+    print("    get_max_k=32,")
+    print("    get_time_budget=0.01,  # 10ms for image copy")
+    print("    put_desired_frequency=60,")
+    print(")")
+    print()
+
+    print("═══════════════════════════════════════════════════════════════════════════════")
+    print("                              总结")
+    print("═══════════════════════════════════════════════════════════════════════════════")
+    print()
+    print("get_time_budget 的作用:")
+    print("  ✓ 防止数据竞争，确保线程安全")
+    print("  ✓ 限制内存复制时间，控制延迟")
+    print("  ✓ 影响环形缓冲区大小计算")
+    print("  ✓ 平衡性能和安全性")
+    print()
+    print("关键点:")
+    print("  • 越大: 更安全，但缓冲区更大，延迟更高")
+    print("  • 越小: 性能更好，但风险更高")
+    print("  • 需要根据数据大小和实时要求调整")
+
+if __name__ == "__main__":
+    explain_get_time_budget()

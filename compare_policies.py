@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""
+比较 DiffusionUnetHybridImagePolicy 和 DiffusionUnetImagePolicy 的区别
+"""
+
+def compare_policies():
+    """
+    详细比较两个policy的区别
+    """
+    print("╔══════════════════════════════════════════════════════════════════════════════╗")
+    print("║            DiffusionUnetHybridImagePolicy vs DiffusionUnetImagePolicy      ║")
+    print("╚══════════════════════════════════════════════════════════════════════════════╝")
+    print()
+
+    print("┌────────────────────────────────────────────────────────────────────────────┐")
+    print("│                          主要区别概述                                       │")
+    print("└────────────────────────────────────────────────────────────────────────────┘")
+    print()
+
+    print("1. 观测编码器 (Observation Encoder):")
+    print("   • Hybrid: 使用 RoboMimic 的复杂观测编码器")
+    print("   • Image:  使用简化的 MultiImageObsEncoder")
+    print()
+
+    print("2. 依赖关系:")
+    print("   • Hybrid: 依赖 RoboMimic 库 (robomimic)")
+    print("   • Image:  只依赖 Diffusion Policy 自己的组件")
+    print()
+
+    print("3. 配置复杂度:")
+    print("   • Hybrid: 需要复杂的 RoboMimic 配置")
+    print("   • Image:  配置更简单直接")
+    print()
+
+    print("┌────────────────────────────────────────────────────────────────────────────┐")
+    print("│                          详细技术比较                                       │")
+    print("└────────────────────────────────────────────────────────────────────────────┘")
+    print()
+
+    print("【观测编码器】")
+    print()
+    print("DiffusionUnetHybridImagePolicy:")
+    print("  • 使用: RoboMimic 的 PolicyAlgo.obs_encoder")
+    print("  • 配置: 通过 get_robomimic_config() 获取")
+    print("  • 支持: 多模态观测 (RGB + low_dim + depth + scan)")
+    print("  • 随机化: 支持 CropRandomizer 等数据增强")
+    print("  • 规范化: 可选择 GroupNorm 替换 BatchNorm")
+    print()
+
+    print("DiffusionUnetImagePolicy:")
+    print("  • 使用: MultiImageObsEncoder (自定义)")
+    print("  • 配置: 直接在 YAML 中指定参数")
+    print("  • 支持: 主要针对 RGB 图像")
+    print("  • 模型: 使用 ResNet18/50 等标准视觉模型")
+    print("  • 增强: 简单的随机裁剪和归一化")
+    print()
+
+    print("【初始化参数】")
+    print()
+    print("Hybrid Policy 参数:")
+    print("  ✓ crop_shape: 图像裁剪形状")
+    print("  ✓ obs_encoder_group_norm: 是否使用GroupNorm")
+    print("  ✓ eval_fixed_crop: 评估时固定裁剪")
+    print("  ✓ 继承所有基础参数")
+    print()
+
+    print("Image Policy 参数:")
+    print("  ✓ obs_encoder: MultiImageObsEncoder 配置块")
+    print("  ✓ rgb_model: ResNet 模型选择")
+    print("  ✓ resize_shape: 图像缩放大小")
+    print("  ✓ crop_shape: 裁剪参数")
+    print("  ✓ random_crop: 是否随机裁剪")
+    print("  ✓ use_group_norm: 使用GroupNorm")
+    print("  ✓ share_rgb_model: 是否共享RGB模型")
+    print("  ✓ imagenet_norm: ImageNet归一化")
+    print()
+
+    print("【依赖库】")
+    print()
+    print("Hybrid Policy:")
+    print("  • robomimic (复杂依赖)")
+    print("  • robomimic.utils.obs_utils")
+    print("  • robomimic.algo.algo_factory")
+    print("  • robomimic.models.base_nets")
+    print()
+
+    print("Image Policy:")
+    print("  • diffusion_policy.model.vision.multi_image_obs_encoder")
+    print("  • diffusion_policy.model.vision.model_getter")
+    print("  • 更少的外部依赖")
+    print()
+
+    print("┌────────────────────────────────────────────────────────────────────────────┐")
+    print("│                          使用场景                                           │")
+    print("└────────────────────────────────────────────────────────────────────────────┘")
+    print()
+
+    print("【适合 Hybrid Policy 的场景】")
+    print("  • 需要复杂观测处理的机器人任务")
+    print("  • 使用 RoboMimic 数据集的任务")
+    print("  • 需要多种观测模态 (图像+状态+深度等)")
+    print("  • 需要高级数据增强和预处理")
+    print("  • ARX5 机器人 (当前使用)")
+    print()
+
+    print("【适合 Image Policy 的场景】")
+    print("  • 主要基于视觉的任务")
+    print("  • 需要简单配置的任务")
+    print("  • PushT, 其他图像主导任务")
+    print("  • 快速原型开发")
+    print()
+
+    print("┌────────────────────────────────────────────────────────────────────────────┐")
+    print("│                          配置文件示例                                       │")
+    print("└────────────────────────────────────────────────────────────────────────────┘")
+    print()
+
+    print("【ARX5 Hybrid 配置】")
+    print("policy:")
+    print("  _target_: diffusion_policy.policy.diffusion_unet_hybrid_image_policy.DiffusionUnetHybridImagePolicy")
+    print("  # 使用 RoboMimic 编码器")
+    print("  crop_shape: [216, 288]")
+    print("  obs_encoder_group_norm: True")
+    print("  eval_fixed_crop: True")
+    print()
+
+    print("【Real Image 配置】")
+    print("policy:")
+    print("  _target_: diffusion_policy.policy.diffusion_unet_image_policy.DiffusionUnetImagePolicy")
+    print("  obs_encoder:")
+    print("    _target_: diffusion_policy.model.vision.multi_image_obs_encoder.MultiImageObsEncoder")
+    print("    rgb_model:")
+    print("      _target_: diffusion_policy.model.vision.model_getter.get_resnet")
+    print("      name: resnet18")
+    print("    crop_shape: [216, 288]")
+    print("    random_crop: True")
+    print("    use_group_norm: True")
+    print()
+
+    print("┌────────────────────────────────────────────────────────────────────────────┐")
+    print("│                          性能和复杂度                                       │")
+    print("└────────────────────────────────────────────────────────────────────────────┘")
+    print()
+
+    print("【复杂度】")
+    print("  • Hybrid: 高 (依赖 RoboMimic, 复杂配置)")
+    print("  • Image: 中 (自定义编码器, 简单配置)")
+    print()
+
+    print("【灵活性】")
+    print("  • Hybrid: 高 (支持多种观测类型)")
+    print("  • Image: 中 (主要针对图像)")
+    print()
+
+    print("【易用性】")
+    print("  • Hybrid: 中 (需要了解 RoboMimic)")
+    print("  • Image: 高 (Diffusion Policy 原生)")
+    print()
+
+    print("═══════════════════════════════════════════════════════════════════════════════")
+    print("                              总结")
+    print("═══════════════════════════════════════════════════════════════════════════════")
+    print()
+    print("选择建议:")
+    print("  • 需要复杂多模态观测 → Hybrid Policy")
+    print("  • 主要视觉任务, 简单配置 → Image Policy")
+    print("  • ARX5 机器人 → Hybrid (当前配置)")
+    print("  • PushT 等 → Image (更简单)")
+
+if __name__ == "__main__":
+    compare_policies()
