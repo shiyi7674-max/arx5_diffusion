@@ -5,7 +5,7 @@ defaults:
   - _self_
   - task: arx5_image
 
-name: train_diffusion_unet_arx5
+name: train_diffusion_unet_hybrid
 _target_: diffusion_policy.workspace.train_diffusion_unet_hybrid_workspace.TrainDiffusionUnetHybridWorkspace
 
 task_name: ${task.name}
@@ -25,7 +25,7 @@ obs_as_global_cond: True
 # Policy configuration
 policy:
   _target_: diffusion_policy.policy.diffusion_unet_hybrid_image_policy.DiffusionUnetHybridImagePolicy
-  
+
   shape_meta: ${shape_meta}
   
   noise_scheduler:
@@ -40,24 +40,27 @@ policy:
     set_alpha_to_one: True
     steps_offset: 0
     prediction_type: epsilon # or sample
-  
+
   horizon: ${horizon}
   n_action_steps: ${eval:'${n_action_steps}+${n_latency_steps}'}
   n_obs_steps: ${n_obs_steps}
   num_inference_steps: 8
   obs_as_global_cond: ${obs_as_global_cond}
-  
-  # Crop shape for data augmentation (90% of 224)
-  crop_shape: [216, 288] # ch, cw 320x240 90%
-  
+  crop_shape: [76, 76] # 84x84 90%
+  #crop_shape: [216, 288] # ch, cw 320x240 90%
+  # crop_shape: null
+
   # Architecture
   diffusion_step_embed_dim: 128
-  down_dims: [256, 512, 1024]
+  down_dims: [256,512,1024]
   kernel_size: 5
   n_groups: 8
   cond_predict_scale: True
   obs_encoder_group_norm: True
   eval_fixed_crop: True
+
+  # scheduler.step params
+  # predict_epsilon: True
 
 # EMA model
 ema:
@@ -70,14 +73,16 @@ ema:
 
 # Data loading
 dataloader:
-  batch_size: 64
+  #batch_size: 64
+  batch_size: 32
   num_workers: 8
   shuffle: True
   pin_memory: True
   persistent_workers: True
 
 val_dataloader:
-  batch_size: 64
+  #batch_size: 64
+  batch_size: 32
   num_workers: 8
   shuffle: False
   pin_memory: True
@@ -97,22 +102,29 @@ training:
   seed: 42
   debug: False
   resume: True
+  # optimization
   lr_scheduler: cosine
   lr_warmup_steps: 500
-  num_epochs: 600
+  num_epochs: 300
   gradient_accumulate_every: 1
+  # EMA destroys performance when used with BatchNorm
+  # replace BatchNorm with GroupNorm.
   use_ema: True
+  # training loop control
+  # in epochs
   rollout_every: 50
   checkpoint_every: 50
   val_every: 1
   sample_every: 5
+  # steps per epoch
   max_train_steps: null
   max_val_steps: null
+  # misc
   tqdm_interval_sec: 1.0
 
 # Logging (WandB)
 logging:
-  project: arx5_diffusion_policy
+  project: diffusion_policy_debug
   resume: True
   mode: online
   name: ${now:%Y.%m.%d-%H.%M.%S}_${name}_${task_name}
@@ -144,5 +156,3 @@ hydra:
   sweep:
     dir: data/outputs/${now:%Y.%m.%d}/${now:%H.%M.%S}_${name}_${task_name}
     subdir: ${hydra.job.num}
-
-

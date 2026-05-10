@@ -1,0 +1,29 @@
+# dataset
+data/
+dataset/
+
+# checkpoints
+*.pth
+*.pt
+*.ckpt
+
+# logs
+logs/
+wandb/
+runs/
+
+# cache
+__pycache__/
+*.pyc
+
+# ROS
+build/
+devel/
+install/
+
+# vscode
+.vscode/
+
+# conda
+env/
+venv/

@@ -7,24 +7,24 @@ name: arx5_image
 image_shape: [3, 240, 320]  # C, H, W
 
 # Dataset path (will be overridden by command line)
-dataset_path: data/demo_dataset
+dataset_path: data/demo_test
 
 # Shape metadata defining observation and action spaces
 shape_meta: &shape_meta
   # Observation space
   obs:
     # Camera 0: USB wrist camera
-    camera_0:
+    camera0_rgb:
       shape: ${task.image_shape}
       type: rgb
     
     # Camera 1: First RealSense D435 (left view)
-    camera_1:
+    camera1_rgb:
       shape: ${task.image_shape}
       type: rgb
     
     # Camera 2: Second RealSense D435 (front view)
-    camera_2:
+    camera2_rgb:
       shape: ${task.image_shape}
       type: rgb
     

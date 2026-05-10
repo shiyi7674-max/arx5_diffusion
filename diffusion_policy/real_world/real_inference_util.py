@@ -1,5 +1,7 @@
 from typing import Dict, Callable, Tuple
 import numpy as np
+#from tomlkit import key
+#from tomlkit import key
 from diffusion_policy.common.cv2_util import get_image_transform
 
 def get_real_obs_dict(
@@ -12,7 +14,18 @@ def get_real_obs_dict(
         type = attr.get('type', 'low_dim')
         shape = attr.get('shape')
         if type == 'rgb':
-            this_imgs_in = env_obs[key]
+            key_map = {
+                'camera0_rgb': 'camera_0',
+                'camera1_rgb': 'camera_1',
+                'camera2_rgb': 'camera_2'
+            }
+
+            actual_key = key_map.get(key, key)
+
+            this_imgs_in = env_obs[actual_key]
+            print(env_obs.keys())
+            print(key)
+            #this_imgs_in = env_obs[key]
             t,hi,wi,ci = this_imgs_in.shape
             co,ho,wo = shape
             assert ci == co

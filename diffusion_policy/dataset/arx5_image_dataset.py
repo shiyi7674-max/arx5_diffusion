@@ -59,8 +59,8 @@ class Arx5ImageDataset(BaseImageDataset):
         delta_action: bool = False,
     ):
         # super().__init__()
-        assert os.path.isdir(dataset_path)
-        
+        #assert os.path.isdir(dataset_path)
+        assert os.path.exists(dataset_path)
         # Load or create cached replay buffer
         replay_buffer = None
         if use_cache:
@@ -161,8 +161,12 @@ class Arx5ImageDataset(BaseImageDataset):
         self.replay_buffer = replay_buffer
         self.sampler = sampler
         self.shape_meta = shape_meta
+        
+        rgb_keys = [k for k in rgb_keys if k in replay_buffer]
         self.rgb_keys = rgb_keys
-        self.lowdim_keys = lowdim_keys
+        
+        #self.lowdim_keys = lowdim_keys
+        self.lowdim_keys = [k for k in lowdim_keys if k in replay_buffer]
         self.n_obs_steps = n_obs_steps
         self.val_mask = val_mask
         self.horizon = horizon
@@ -326,15 +330,20 @@ def _get_replay_buffer(dataset_path, shape_meta, store):
     # return replay_buffer
     
     # load data
-    cv2.setNumThreads(1)
-    with threadpool_limits(1):
-        replay_buffer = real_data_to_replay_buffer(
-            dataset_path=dataset_path,
-            out_store=store,
-            out_resolutions=out_resolutions,
-            lowdim_keys=lowdim_keys + ['action'],
-            image_keys=rgb_keys
-        )
+    #cv2.setNumThreads(1)
+    #with threadpool_limits(1):
+    #    replay_buffer = real_data_to_replay_buffer(
+    #        dataset_path=dataset_path,
+    #        out_store=store,
+    #        out_resolutions=out_resolutions,
+    #        lowdim_keys=lowdim_keys + ['action'],
+    #        image_keys=rgb_keys
+    #    )
+        
+    replay_buffer = ReplayBuffer.copy_from_path(
+        zarr_path=dataset_path,
+        store=store
+    )
 
     # transform lowdim dimensions for x,y motion form
     if action_shape == (2,):
@@ -416,5 +425,4 @@ def test_dataset():
 
 if __name__ == '__main__':
     test_dataset()
-
 
