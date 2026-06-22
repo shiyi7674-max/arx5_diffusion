@@ -33,9 +33,9 @@ class Arx5ImageDataset(BaseImageDataset):
     Dataset for ARX5 robot with multi-camera image observations.
     
     Expected zarr replay buffer structure:
-    - camera0_rgb: (N, H, W, C) uint8 images from first RealSense
-    - camera1_rgb: (N, H, W, C) uint8 images from second RealSense  
-    - camera2_rgb: (N, H, W, C) uint8 images from wrist USB camera
+    - camera_0: (N, H, W, C) uint8 images from first RealSense
+    - camera_1: (N, H, W, C) uint8 images from second RealSense  
+    - camera_2: (N, H, W, C) uint8 images from wrist USB camera
     - robot0_eef_pos: (N, 3) end-effector position
     - robot0_eef_rot_axis_angle: (N, 3) end-effector orientation
     - robot0_gripper_width: (N, 1) gripper width
@@ -330,20 +330,20 @@ def _get_replay_buffer(dataset_path, shape_meta, store):
     # return replay_buffer
     
     # load data
-    #cv2.setNumThreads(1)
-    #with threadpool_limits(1):
-    #    replay_buffer = real_data_to_replay_buffer(
-    #        dataset_path=dataset_path,
-    #        out_store=store,
-    #        out_resolutions=out_resolutions,
-    #        lowdim_keys=lowdim_keys + ['action'],
-    #        image_keys=rgb_keys
-    #    )
+    cv2.setNumThreads(1)
+    with threadpool_limits(1):
+        replay_buffer = real_data_to_replay_buffer(
+            dataset_path=dataset_path,
+            out_store=store,
+            out_resolutions=out_resolutions,
+            lowdim_keys=lowdim_keys + ['action'],
+            image_keys=rgb_keys
+        )
         
-    replay_buffer = ReplayBuffer.copy_from_path(
-        zarr_path=dataset_path,
-        store=store
-    )
+    #replay_buffer = ReplayBuffer.copy_from_path(
+    #    zarr_path=dataset_path,
+    #    store=store
+    #)
 
     # transform lowdim dimensions for x,y motion form
     if action_shape == (2,):
@@ -374,9 +374,9 @@ def test_dataset():
     
     # Create mock data
     n_steps = 100
-    root.create_dataset('camera0_rgb', data=np.random.randint(0, 255, (n_steps, 224, 224, 3), dtype=np.uint8))
-    root.create_dataset('camera1_rgb', data=np.random.randint(0, 255, (n_steps, 224, 224, 3), dtype=np.uint8))
-    root.create_dataset('camera2_rgb', data=np.random.randint(0, 255, (n_steps, 224, 224, 3), dtype=np.uint8))
+    root.create_dataset('camera_0', data=np.random.randint(0, 255, (n_steps, 224, 224, 3), dtype=np.uint8))
+    root.create_dataset('camera_1', data=np.random.randint(0, 255, (n_steps, 224, 224, 3), dtype=np.uint8))
+    root.create_dataset('camera_2', data=np.random.randint(0, 255, (n_steps, 224, 224, 3), dtype=np.uint8))
     root.create_dataset('robot0_eef_pos', data=np.random.randn(n_steps, 3).astype(np.float32))
     root.create_dataset('robot0_eef_rot_axis_angle', data=np.random.randn(n_steps, 3).astype(np.float32))
     root.create_dataset('robot0_gripper_width', data=np.random.rand(n_steps, 1).astype(np.float32))
@@ -392,9 +392,9 @@ def test_dataset():
     # Test loading
     shape_meta = {
         'obs': {
-            'camera0_rgb': {'shape': [3, 224, 224], 'type': 'rgb'},
-            'camera1_rgb': {'shape': [3, 224, 224], 'type': 'rgb'},
-            'camera2_rgb': {'shape': [3, 224, 224], 'type': 'rgb'},
+            'camera_0': {'shape': [3, 224, 224], 'type': 'rgb'},
+            'camera_1': {'shape': [3, 224, 224], 'type': 'rgb'},
+            'camera_2': {'shape': [3, 224, 224], 'type': 'rgb'},
             'robot0_eef_pos': {'shape': [3], 'type': 'low_dim'},
             'robot0_eef_rot_axis_angle': {'shape': [3], 'type': 'low_dim'},
             'robot0_gripper_width': {'shape': [1], 'type': 'low_dim'},

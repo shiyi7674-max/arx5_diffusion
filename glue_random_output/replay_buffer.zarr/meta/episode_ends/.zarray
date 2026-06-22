@@ -1,6 +1,6 @@
 {
     "chunks": [
-        25
+        6
     ],
     "compressor": null,
     "dtype": "<i8",
@@ -8,7 +8,7 @@
     "filters": null,
     "order": "C",
     "shape": [
-        19
+        5
     ],
     "zarr_format": 2
 }

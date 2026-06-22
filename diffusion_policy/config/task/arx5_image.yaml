@@ -14,17 +14,17 @@ shape_meta: &shape_meta
   # Observation space
   obs:
     # Camera 0: USB wrist camera
-    camera0_rgb:
+    camera_0:
       shape: ${task.image_shape}
       type: rgb
     
     # Camera 1: First RealSense D435 (left view)
-    camera1_rgb:
+    camera_1:
       shape: ${task.image_shape}
       type: rgb
     
     # Camera 2: Second RealSense D435 (front view)
-    camera2_rgb:
+    camera_2:
       shape: ${task.image_shape}
       type: rgb
     

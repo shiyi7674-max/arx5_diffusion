@@ -283,6 +283,7 @@ class TrainDiffusionUnetHybridWorkspace(BaseWorkspace):
                 json_logger.log(step_log)
                 self.global_step += 1
                 self.epoch += 1
+                self.save_checkpoint()  # save checkpoint at the end of each epoch
 
 @hydra.main(
     version_base=None,

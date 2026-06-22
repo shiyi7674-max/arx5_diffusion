@@ -83,7 +83,7 @@ for i, (s, e) in enumerate(episode_ranges[:5]):
 
 for ep_idx, (start_idx, end_idx) in enumerate(episode_ranges):
 
-    episode_id = ep_idx + 1
+    episode_id = ep_idx
 
     print("\n===========================")
     print(f"Processing Episode {episode_id}")
@@ -155,7 +155,7 @@ for ep_idx, (start_idx, end_idx) in enumerate(episode_ranges):
 
         relative_t = episode_timestamps[local_idx] - episode_start_time
 
-        frame_idx = int(relative_t * FPS)
+        frame_idx = int(round(relative_t * FPS))
 
         for cam_idx, cam_name in CAMERA_NAMES.items():
 

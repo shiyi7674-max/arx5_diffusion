@@ -79,7 +79,7 @@ OmegaConf.register_new_resolver("eval", eval, replace=True)
               help='Which camera to visualize')
 @click.option('--frequency', '-f', default=20, type=float, 
               help='Control frequency in Hz')
-@click.option('--steps_per_inference', '-si', default=6, type=int,
+@click.option('--steps_per_inference', '-si', default=8, type=int,
               help='Number of action steps per inference')
 @click.option('--max_duration', '-md', default=120, type=float,
               help='Maximum episode duration in seconds')
@@ -180,6 +180,16 @@ def main(
                 env_obs=obs, shape_meta=cfg.task.shape_meta)
             socket.send_pyobj(obs_dict_np)
             response = socket.recv_pyobj()
+            print("\n===== OBS DEBUG =====")
+
+            for k, v in obs_dict_np.items():
+                if isinstance(v, np.ndarray):
+                    print(f"{k}")
+                    print(f"  shape: {v.shape}")
+                    print(f"  dtype: {v.dtype}")
+                    print(f"  mean : {v.mean():.4f}")
+                    print(f"  min  : {v.min():.4f}")
+                    print(f"  max  : {v.max():.4f}")
             
             if isinstance(response, str):
                 print(f"Policy inference error: {response}")
@@ -334,7 +344,25 @@ def main(
                         obs_dict_np = get_real_obs_dict(
                             env_obs=obs, shape_meta=cfg.task.shape_meta)
                         socket.send_pyobj(obs_dict_np)
+                        #test
                         action = socket.recv_pyobj()
+                        print("Pred action:")
+                        print(action[0])
+                        robot_state = env.get_robot_state()
+                        print("Current pose:")
+                        print(robot_state['ActualTCPPose'])
+                        
+                        print("\n===== OBS DEBUG =====")
+
+                        for k, v in obs_dict_np.items():
+                            if isinstance(v, np.ndarray):
+                                print(f"{k}")
+                                print(f"  shape: {v.shape}")
+                                print(f"  dtype: {v.dtype}")
+                                print(f"  mean : {v.mean():.4f}")
+                                print(f"  min  : {v.min():.4f}")
+                                print(f"  max  : {v.max():.4f}")
+                        #end test
                         inference_time = time.time() - s
                         
                         if isinstance(action, str):
